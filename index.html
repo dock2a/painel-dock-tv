@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel Dock Tv</title>
+<meta name="description" content="Painel para controlar clientes de IPTV: ativos, agendados, vencimentos e mensagens no WhatsApp.">
+<meta name="theme-color" content="#02060c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dock Tv">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Tela de entrada -->
+<div id="splash" role="button" aria-label="Entrar no Painel Dock Tv" tabindex="0">
+  <img src="logo-entrada.jpg" alt="Painel Dock Tv">
+  <div class="splash-toque">Toque para entrar</div>
+</div>
+
+<header class="topo">
+  <img class="topo-logo" src="logo-pd.png" alt="">
+  <div class="topo-texto">
+    <h1>Painel Dock <span>Tv</span></h1>
+    <p id="dataHoje"></p>
+  </div>
+  <button id="btnInstalar" class="btn-instalar" hidden>Instalar app</button>
+</header>
+
+<main id="app">
+  <section id="lembretes" aria-live="polite"></section>
+
+  <!-- Aba Clientes -->
+  <section class="aba ativa" id="aba-clientes">
+    <div class="quadros">
+      <div class="quadro destaque"><span class="quadro-num" id="numAtivos">0</span><span class="quadro-rotulo">Clientes ativos</span></div>
+      <div class="quadro"><span class="quadro-num" id="numAgendados">0</span><span class="quadro-rotulo">Agendados até 31/01</span><span class="quadro-extra" id="valorAgendados"></span></div>
+      <div class="quadro alerta"><span class="quadro-num" id="numVencendo">0</span><span class="quadro-rotulo">Vencendo em 7 dias</span><span class="quadro-extra" id="valorVencendo"></span></div>
+      <div class="quadro"><span class="quadro-num dinheiro" id="receitaMes">R$ 0</span><span class="quadro-rotulo">Receita mensal</span></div>
+    </div>
+
+    <div class="busca-caixa">
+      <input id="busca" type="search" placeholder="Buscar cliente pelo nome ou WhatsApp" autocomplete="off">
+    </div>
+    <div class="filtros" id="filtros">
+      <button data-filtro="todos" class="ativo">Todos</button>
+      <button data-filtro="ativo">Ativos</button>
+      <button data-filtro="vencendo">Vencendo</button>
+      <button data-filtro="inativo">Inativos</button>
+    </div>
+    <div id="listaClientes" class="lista"></div>
+  </section>
+
+  <!-- Aba Agendados -->
+  <section class="aba" id="aba-agendados">
+    <h2 class="titulo-aba">Agendados para entrar</h2>
+    <p class="subtitulo-aba">Clientes para vender o acesso nos próximos dias, até o fim de janeiro.</p>
+    <div id="listaAgendados" class="lista"></div>
+  </section>
+
+  <!-- Aba Vencendo -->
+  <section class="aba" id="aba-vencendo">
+    <h2 class="titulo-aba">Vencendo e vencidos</h2>
+    <p class="subtitulo-aba">Quem vence em até 7 dias e quem já venceu sem renovar (fica inativo sozinho).</p>
+    <div id="listaVencendo" class="lista"></div>
+  </section>
+
+  <!-- Aba Novo / configurações -->
+  <section class="aba" id="aba-novo">
+    <h2 class="titulo-aba" id="tituloForm">Novo cliente</h2>
+    <form id="formCliente" class="cartao-form">
+      <input type="hidden" id="fId">
+      <label>Nome do cliente
+        <input id="fNome" required placeholder="Ex.: João da Silva" autocomplete="off">
+      </label>
+      <label>WhatsApp (com DDD)
+        <input id="fWhats" inputmode="tel" placeholder="Ex.: 47 99999-9999" autocomplete="off">
+      </label>
+      <div class="linha2">
+        <label>Plano
+          <select id="fPlano">
+            <option>Mensal</option>
+            <option>Trimestral</option>
+            <option>Semestral</option>
+            <option>Anual</option>
+            <option>Teste</option>
+          </select>
+        </label>
+        <label>Valor (R$)
+          <input id="fValor" inputmode="decimal" placeholder="39,90" autocomplete="off">
+        </label>
+      </div>
+      <div class="linha2">
+        <label>Data de entrada
+          <input id="fEntrada" type="date">
+        </label>
+        <label>Vencimento
+          <input id="fVencimento" type="date">
+        </label>
+      </div>
+      <label>Situação
+        <select id="fSituacao">
+          <option value="ativo">Já é cliente (ativo)</option>
+          <option value="agendado">Agendado para entrar</option>
+          <option value="inativo">Inativo</option>
+        </select>
+      </label>
+      <p class="dica">Agendado: no dia da entrada o painel te avisa para mandar mensagem e vender o acesso.</p>
+      <button type="submit" class="btn-principal" id="btnSalvar">Salvar cliente</button>
+      <button type="button" class="btn-cancelar" id="btnCancelarEdicao" hidden>Cancelar edição</button>
+    </form>
+
+    <h2 class="titulo-aba">Configurações</h2>
+    <div class="cartao-form">
+      <label>Minha chave Pix
+        <input id="cfgPix" autocomplete="off">
+      </label>
+      <p class="dica">Essa chave vai na mensagem automática do WhatsApp, junto com o valor do plano.</p>
+      <button type="button" class="btn-principal" id="btnSalvarPix">Salvar chave Pix</button>
+      <hr>
+      <button type="button" class="btn-secundario" id="btnNotificacoes">Ativar notificações</button>
+      <p class="dica" id="statusNotif">Notificação avisa no dia de vender acesso para cliente agendado e de vencimento próximo.</p>
+      <hr>
+      <button type="button" class="btn-secundario" id="btnBackup">Baixar cópia dos clientes (backup)</button>
+      <label class="btn-secundario arquivo">Restaurar cópia
+        <input type="file" id="inputBackup" accept="application/json" hidden>
+      </label>
+      <p class="dica">Os clientes ficam salvos neste aparelho. Baixe uma cópia de vez em quando para não perder nada ao trocar de celular.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Modal de mensagem -->
+<div id="modalMsg" class="modal" hidden>
+  <div class="modal-caixa">
+    <h3 id="modalTitulo">Mensagem automática</h3>
+    <p class="modal-sub" id="modalSub"></p>
+    <div class="modal-opcoes">
+      <button data-tipo="vencimento">Aviso de vencimento</button>
+      <button data-tipo="promocao">Promoção / renovação</button>
+      <button data-tipo="venda">Vender acesso (agendado)</button>
+    </div>
+    <pre id="modalPrevia"></pre>
+    <button id="btnEnviarWhats" class="btn-principal whatsapp">Abrir no WhatsApp</button>
+    <button id="btnFecharModal" class="btn-cancelar">Fechar</button>
+  </div>
+</div>
+
+<nav class="abas">
+  <button data-aba="clientes" class="ativo"><span class="aba-icone">👥</span>Clientes</button>
+  <button data-aba="agendados"><span class="aba-icone">🗓️</span>Agendados<span class="selo" id="seloAgendados" hidden></span></button>
+  <button data-aba="vencendo"><span class="aba-icone">⏰</span>Vencendo<span class="selo" id="seloVencendo" hidden></span></button>
+  <button data-aba="novo"><span class="aba-icone">➕</span>Novo</button>
+</nav>
+
+<div id="aviso" role="status"></div>
+
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
